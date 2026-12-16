@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aventureros del Mar y la Montaña</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* Tipografía base y prevención de desplazamiento no deseado al arrastrar en pantalla táctil */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f0f9ff;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    .touch-none-drag {
+      touch-action: none;
+      user-select: none;
+    }
+
+    @keyframes popIn {
+      0% {
+        transform: scale(0.92);
+        opacity: 0;
+      }
+      70% {
+        transform: scale(1.03);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .animate-pop {
+      animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-4px);
+      }
+    }
+
+    .animate-float {
+      animation: gentleFloat 2.8s ease-in-out infinite;
+    }
+
+    /* Estilos específicos para impresión de carteles creados por el alumnado */
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only-area {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-b from-sky-100 via-amber-50/50 to-emerald-50">
+
+  <!-- Barra superior de navegación y control de sonido -->
+  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b-2 border-sky-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col lg:flex-row items-center justify-between gap-3">
+      <!-- Título principal con identidad visual Mar y Montaña -->
+      <div class="flex items-center gap-3 w-full lg:w-auto justify-between lg:justify-start">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500 via-teal-400 to-emerald-600 flex items-center justify-center shadow-md shrink-0" aria-hidden="true">
+            <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 19l6.5-9 4.5 6 3-4 4 7H3z" />
+              <path d="M2 14c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-black tracking-tight text-slate-900 leading-tight">
+              Aventureros del Mar y la Montaña
+            </h1>
+            <p class="text-xs sm:text-sm font-semibold text-slate-600">
+              Educación Infantil (5 años) · Resolver y crear
+            </p>
+          </div>
+        </div>
+
+        <!-- Botón de sonido para móviles y escritorio -->
+        <button
+          id="btn-toggle-sound"
+          type="button"
+          onclick="toggleSound()"
+          aria-pressed="true"
+          class="lg:hidden flex items-center gap-2 px-4 py-3 rounded-2xl font-extrabold text-sm border-2 transition shadow-sm bg-emerald-100 border-emerald-400 text-emerald-950 hover:bg-emerald-200 focus:outline-none focus:ring-4 focus:ring-emerald-300"
+        >
+          <span id="sound-icon-mobile" aria-hidden="true">🔊</span>
+          <span id="sound-label-mobile">Sonido ON</span>
+        </button>
+      </div>
+
+      <!-- Tres pestañas principales grandes y táctiles -->
+      <nav aria-label="Modos de la actividad" class="grid grid-cols-3 gap-2 sm:gap-3 w-full lg:w-auto">
+        <button
+          id="tab-resolver"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          onclick="switchTab('resolver')"
+          class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 px-3 py-3 sm:px-5 sm:py-3.5 rounded-2xl font-extrabold text-xs sm:text-base border-2 transition cursor-pointer bg-sky-600 border-sky-700 text-white shadow-md focus:outline-none focus:ring-4 focus:ring-sky-300"
+        >
+          <span class="text-lg sm:text-xl" aria-hidden="true">🧩</span>
+          <span>1. Resolver en el paisaje</span>
+        </button>
+
+        <button
+          id="tab-prosumidor"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          onclick="switchTab('prosumidor')"
+          class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 px-3 py-3 sm:px-5 sm:py-3.5 rounded-2xl font-extrabold text-xs sm:text-base border-2 transition cursor-pointer bg-white border-amber-300 text-slate-800 hover:bg-amber-50 focus:outline-none focus:ring-4 focus:ring-amber-200"
+        >
+          <span class="text-lg sm:text-xl" aria-hidden="true">🎨</span>
+          <span>2. Modo Prosumidor</span>
+        </button>
+
+        <button
+          id="tab-datos"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          onclick="switchTab('datos')"
+          class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 px-3 py-3 sm:px-5 sm:py-3.5 rounded-2xl font-extrabold text-xs sm:text-base border-2 transition cursor-pointer bg-white border-emerald-300 text-slate-800 hover:bg-emerald-50 focus:outline-none focus:ring-4 focus:ring-emerald-200"
+        >
+          <span class="text-lg sm:text-xl" aria-hidden="true">📊</span>
+          <span>3. Datos de clase</span>
+        </button>
+      </nav>
+
+      <!-- Botón de sonido en escritorio -->
+      <button
+        id="btn-toggle-sound-desktop"
+        type="button"
+        onclick="toggleSound()"
+        aria-pressed="true"
+        class="hidden lg:flex items-center gap-2 px-4 py-3 rounded-2xl font-extrabold text-sm border-2 transition cursor-pointer shadow-sm bg-emerald-100 border-emerald-400 text-emerald-950 hover:bg-emerald-200 focus:outline-none focus:ring-4 focus:ring-emerald-300 shrink-0"
+      >
+        <span id="sound-icon-desktop" aria-hidden="true">🔊</span>
+        <span id="sound-label-desktop">Sonido ON</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
+
+    <!-- ===================================================================== -->
+    <!-- MODO 1: RESOLVER EN EL PAISAJE                                       -->
+    <!-- ===================================================================== -->
+    <section id="panel-resolver" role="tabpanel" aria-labelledby="tab-resolver" class="space-y-5">
+      <!-- Barra superior del reto y filtro rápido -->
+      <div class="bg-white rounded-3xl border-2 border-sky-200 p-4 sm:p-6 shadow-md">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="inline-flex flex-wrap items-center gap-2">
+              <span id="challenge-env-badge" class="px-3.5 py-1 rounded-full text-xs sm:text-sm font-black uppercase tracking-wide bg-sky-100 text-sky-900 border border-sky-300">
+                🌊 Entorno: Mar
+              </span>
+              <span id="challenge-counter-badge" class="px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-amber-100 text-amber-950 border border-amber-300">
+                Reto 1 de 6
+              </span>
+              <span id="challenge-solved-pill" class="hidden px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-400">
+                ✓ Resuelto
+              </span>
+            </div>
+            <h2 id="challenge-title" class="text-xl sm:text-2xl font-black text-slate-900">
+              ¡Mucho sol en la arena!
+            </h2>
+            <p id="challenge-prompt" class="text-base sm:text-lg font-semibold text-slate-700 leading-snug">
+              El sol aprieta fuerte en la playa y no hay sombra. Coloca la sombrilla en el lugar marcado de la arena para dar sombra.
+            </p>
+          </div>
+
+          <!-- Controles de LUPA / AMPLIAR y navegación de retos -->
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              id="btn-zoom-toggle"
+              type="button"
+              onclick="toggleZoom()"
+              aria-pressed="false"
+              class="flex items-center gap-2 px-4 py-3.5 rounded-2xl font-extrabold text-sm sm:text-base border-2 transition cursor-pointer shadow-sm bg-amber-100 border-amber-400 text-amber-950 hover:bg-amber-200 focus:outline-none focus:ring-4 focus:ring-amber-300"
+            >
+              <span class="text-xl" aria-hidden="true">🔍</span>
+              <span id="zoom-btn-text">Lupa / Ampliar</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="prevChallenge()"
+              aria-label="Reto anterior"
+              class="px-4 py-3.5 rounded-2xl font-black text-base border-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition cursor-pointer focus:outline-none focus:ring-4 focus:ring-slate-200"
+            >
+              ⬅️
+            </button>
+
+            <button
+              type="button"
+              onclick="nextChallenge()"
+              aria-label="Siguiente reto"
+              class="px-4 py-3.5 rounded-2xl font-black text-base border-2 border-sky-600 bg-sky-600 text-white hover:bg-sky-700 transition cursor-pointer shadow-sm focus:outline-none focus:ring-4 focus:ring-sky-300"
+            >
+              Siguiente ➡️
+            </button>
+          </div>
+        </div>
+
+        <!-- Selector rápido de retos (chips táctiles) -->
+        <div id="challenge-selector-chips" class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap gap-2" role="group" aria-label="Elegir reto"></div>
+      </div>
+
+      <!-- Escena interactiva + bandeja de objetos -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Paisaje SVG interactivo con lupa y zona objetivo -->
+        <div class="lg:col-span-8 bg-white rounded-3xl border-2 border-sky-200 p-3 sm:p-4 shadow-md">
+          <div class="relative rounded-2xl overflow-hidden border-2 border-sky-100 bg-sky-50">
+            <!-- Contenedor que se amplía al activar Lupa / Ampliar -->
+            <div id="landscape-zoom-wrapper" class="transition-transform duration-300 ease-out origin-center">
+              <svg
+                id="landscape-svg"
+                viewBox="0 0 800 460"
+                class="w-full h-auto block select-none"
+                role="img"
+                aria-label="Escena interactiva del paisaje"
+              ></svg>
+            </div>
+
+            <!-- Lupa circular flotante cuando el modo lupa está activo -->
+            <div
+              id="magnifying-lens"
+              class="hidden pointer-events-none absolute w-36 h-36 sm:w-44 sm:h-44 rounded-full border-4 border-amber-400 shadow-2xl overflow-hidden bg-white z-20"
+              style="transform: translate(-50%, -50%); left: 50%; top: 50%;"
+              aria-hidden="true"
+            >
+              <div id="lens-inner" class="w-[800px] h-[460px] origin-top-left"></div>
+            </div>
+
+            <!-- Etiqueta indicadora de Lupa activa -->
+            <div
+              id="zoom-active-banner"
+              class="hidden absolute top-3 left-3 z-20 bg-amber-400 text-slate-950 font-black text-xs sm:text-sm px-3.5 py-2 rounded-2xl shadow-md border-2 border-amber-600"
+            >
+              🔍 Lupa activada · Toca o pasa por el paisaje para ver detalles
+            </div>
+          </div>
+
+          <!-- Mensaje de retroalimentación visual y clara debajo del paisaje -->
+          <div
+            id="feedback-banner"
+            role="status"
+            aria-live="polite"
+            class="mt-4 rounded-2xl border-2 p-4 flex items-center gap-3.5 bg-sky-50 border-sky-200 text-slate-900"
+          >
+            <span id="feedback-icon" class="text-3xl shrink-0" aria-hidden="true">💡</span>
+            <p id="feedback-text" class="text-base sm:text-lg font-bold leading-snug">
+              Arrastra la solución a la zona con marco punteado o tócala y luego pulsa sobre la zona del paisaje.
+            </p>
+          </div>
+        </div>
+
+        <!-- Columna derecha: Objetos para arrastrar o tocar + ayuda visual -->
+        <div class="lg:col-span-4 bg-white rounded-3xl border-2 border-amber-200 p-4 sm:p-5 shadow-md space-y-4">
+          <div>
+            <h3 class="text-lg sm:text-xl font-black text-slate-900">
+              Elige o arrastra el objeto
+            </h3>
+            <p class="text-sm font-semibold text-slate-600 mt-0.5">
+              Puedes arrastrar con el dedo o ratón, o tocar un objeto y luego tocar el lugar del paisaje.
+            </p>
+          </div>
+
+          <div id="choices-container" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3"></div>
+
+          <!-- Pista de detalle para fomentar la observación crítica -->
+          <div class="rounded-2xl bg-amber-50 border-2 border-amber-200 p-3.5">
+            <p class="text-xs font-black uppercase tracking-wider text-amber-900 mb-1">
+              Pista de observación
+            </p>
+            <p id="challenge-clue" class="text-sm sm:text-base font-semibold text-slate-800">
+              Fíjate en la zona de arena seca cerca de la toalla donde pega el sol.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODO 2: MODO PROSUMIDOR (CREA TU PISTA Y CARTEL)                      -->
+    <!-- ===================================================================== -->
+    <section id="panel-prosumidor" role="tabpanel" aria-labelledby="tab-prosumidor" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Taller de creación (izquierda / principal) -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border-2 border-amber-300 p-4 sm:p-6 shadow-md space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-black text-slate-900">
+                Crea tu pista y cartel
+              </h2>
+              <p class="text-sm sm:text-base font-semibold text-slate-600">
+                Elige el paisaje, dibuja o añade un elemento, escribe tu pista y guarda tu cartel para la clase.
+              </p>
+            </div>
+          </div>
+
+          <!-- Paso 1: Elegir escenario (Mar o Montaña) -->
+          <div class="space-y-2">
+            <label class="block text-sm font-black uppercase tracking-wider text-slate-700">
+              1. Elige el entorno del cartel
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+              <button
+                id="btn-scene-mar"
+                type="button"
+                onclick="selectProsumerScene('mar')"
+                aria-pressed="true"
+                class="flex items-center justify-center gap-2.5 py-4 px-4 rounded-2xl font-black text-base sm:text-lg border-2 transition cursor-pointer bg-sky-600 border-sky-700 text-white shadow-sm focus:outline-none focus:ring-4 focus:ring-sky-300"
+              >
+                <span class="text-2xl" aria-hidden="true">🌊</span>
+                <span>Mar</span>
+              </button>
+
+              <button
+                id="btn-scene-montana"
+                type="button"
+                onclick="selectProsumerScene('montana')"
+                aria-pressed="false"
+                class="flex items-center justify-center gap-2.5 py-4 px-4 rounded-2xl font-black text-base sm:text-lg border-2 transition cursor-pointer bg-white border-emerald-300 text-slate-800 hover:bg-emerald-50 focus:outline-none focus:ring-4 focus:ring-emerald-200"
+              >
+                <span class="text-2xl" aria-hidden="true">🏔️</span>
+                <span>Montaña</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Paso 2: Estampar iconos rápidos o dibujar en lienzo táctil/ratón -->
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="block text-sm font-black uppercase tracking-wider text-slate-700">
+                2. Dibuja en el lienzo o estampa un elemento
+              </label>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  onclick="undoCanvasStroke()"
+                  class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200 transition cursor-pointer"
+                >
+                  ↩️ Deshacer
+                </button>
+                <button
+                  type="button"
+                  onclick="clearDrawingCanvas()"
+                  class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 border-rose-300 bg-rose-50 text-rose-900 hover:bg-rose-100 transition cursor-pointer"
+                >
+                  🧹 Limpiar
+                </button>
+              </div>
+            </div>
+
+            <!-- Paleta de colores grandes y grosor de trazo -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+              <div class="flex items-center gap-2" role="group" aria-label="Colores de pintura">
+                <button type="button" onclick="setBrushColor('#0284c7')" aria-label="Azul mar" class="color-swatch w-9 h-9 rounded-full bg-sky-600 border-4 border-slate-900 cursor-pointer transition transform hover:scale-105"></button>
+                <button type="button" onclick="setBrushColor('#16a34a')" aria-label="Verde montaña" class="color-swatch w-9 h-9 rounded-full bg-green-600 border-2 border-white shadow cursor-pointer transition transform hover:scale-105"></button>
+                <button type="button" onclick="setBrushColor('#eab308')" aria-label="Amarillo sol" class="color-swatch w-9 h-9 rounded-full bg-yellow-500 border-2 border-white shadow cursor-pointer transition transform hover:scale-105"></button>
+                <button type="button" onclick="setBrushColor('#dc2626')" aria-label="Rojo" class="color-swatch w-9 h-9 rounded-full bg-red-600 border-2 border-white shadow cursor-pointer transition transform hover:scale-105"></button>
+                <button type="button" onclick="setBrushColor('#7c3aed')" aria-label="Morado" class="color-swatch w-9 h-9 rounded-full bg-violet-600 border-2 border-white shadow cursor-pointer transition transform hover:scale-105"></button>
+                <button type="button" onclick="setBrushColor('#0f172a')" aria-label="Negro" class="color-swatch w-9 h-9 rounded-full bg-slate-900 border-2 border-white shadow cursor-pointer transition transform hover:scale-105"></button>
+              </div>
+
+              <div class="flex items-center gap-2" role="group" aria-label="Grosor del pincel">
+                <button type="button" onclick="setBrushSize(5)" class="brush-size-btn px-3 py-1.5 rounded-xl text-xs font-black border-2 border-slate-300 bg-white text-slate-800 cursor-pointer">Fino</button>
+                <button type="button" onclick="setBrushSize(11)" class="brush-size-btn px-3 py-1.5 rounded-xl text-xs font-black border-2 border-sky-600 bg-sky-100 text-sky-950 cursor-pointer">Medio</button>
+                <button type="button" onclick="setBrushSize(20)" class="brush-size-btn px-3 py-1.5 rounded-xl text-xs font-black border-2 border-slate-300 bg-white text-slate-800 cursor-pointer">Grueso</button>
+              </div>
+            </div>
+
+            <!-- Sellos rápidos de elementos del mar y la montaña -->
+            <div class="flex flex-wrap gap-2" role="group" aria-label="Estampar elemento rápido">
+              <button type="button" onclick="stampEmoji('⛱️')" class="px-3.5 py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 text-xl font-bold transition cursor-pointer" title="Estampar sombrilla">⛱️</button>
+              <button type="button" onclick="stampEmoji('🐚')" class="px-3.5 py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 text-xl font-bold transition cursor-pointer" title="Estampar caracola">🐚</button>
+              <button type="button" onclick="stampEmoji('🦀')" class="px-3.5 py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 text-xl font-bold transition cursor-pointer" title="Estampar cangrejo">🦀</button>
+              <button type="button" onclick="stampEmoji('⛵')" class="px-3.5 py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 text-xl font-bold transition cursor-pointer" title="Estampar barco">⛵</button>
+              <button type="button" onclick="stampEmoji('🌲')" class="px-3.5 py-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-200 text-xl font-bold transition cursor-pointer" title="Estampar pino">🌲</button>
+              <button type="button" onclick="stampEmoji('🥾')" class="px-3.5 py-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-200 text-xl font-bold transition cursor-pointer" title="Estampar bota de montaña">🥾</button>
+              <button type="button" onclick="stampEmoji('🧭')" class="px-3.5 py-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-200 text-xl font-bold transition cursor-pointer" title="Estampar brújula">🧭</button>
+              <button type="button" onclick="stampEmoji('⛅')" class="px-3.5 py-2 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 text-xl font-bold transition cursor-pointer" title="Estampar nube y sol">⛅</button>
+            </div>
+
+            <!-- Lienzo de dibujo -->
+            <div class="relative rounded-2xl overflow-hidden border-2 border-slate-300 bg-white shadow-inner">
+              <canvas
+                id="prosumer-canvas"
+                class="w-full h-60 sm:h-72 block touch-none-drag cursor-crosshair"
+                aria-label="Lienzo para dibujar o estampar elementos del mar o la montaña"
+              ></canvas>
+            </div>
+          </div>
+
+          <!-- Paso 3: Palabra clave y pista breve -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="prosumer-word-input" class="block text-sm font-black uppercase tracking-wider text-slate-700">
+                3. Palabra o título del cartel
+              </label>
+              <input
+                id="prosumer-word-input"
+                type="text"
+                maxlength="24"
+                placeholder="Ej. CARACOLA o SENDERO"
+                oninput="updatePosterPreview()"
+                class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-300 text-base sm:text-lg font-extrabold text-slate-900 focus:outline-none focus:border-sky-600 focus:ring-4 focus:ring-sky-200"
+              />
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <button type="button" onclick="setQuickWord('CARACOLA', 'Sirve para escuchar el sonido del mar en la playa.', 'mar')" class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-sky-100 text-sky-900 hover:bg-sky-200 cursor-pointer">CARACOLA</button>
+                <button type="button" onclick="setQuickWord('SENDERO', 'Camino marcado con señales para subir por la montaña.', 'montana')" class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 cursor-pointer">SENDERO</button>
+                <button type="button" onclick="setQuickWord('BRÚJULA', 'Ayuda a orientarse en la ruta para no perderse.', 'montana')" class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 cursor-pointer">BRÚJULA</button>
+                <button type="button" onclick="setQuickWord('SOMBRILLA', 'Da sombra fresca cuando el sol calienta mucho en la playa.', 'mar')" class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-sky-100 text-sky-900 hover:bg-sky-200 cursor-pointer">SOMBRILLA</button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="prosumer-clue-input" class="block text-sm font-black uppercase tracking-wider text-slate-700">
+                4. Pista o idea para resolver
+              </label>
+              <textarea
+                id="prosumer-clue-input"
+                rows="3"
+                maxlength="120"
+                placeholder="Escribe una pista sencilla para tus compañeros..."
+                oninput="updatePosterPreview()"
+                class="w-full px-4 py-3 rounded-2xl border-2 border-slate-300 text-sm sm:text-base font-semibold text-slate-900 focus:outline-none focus:border-sky-600 focus:ring-4 focus:ring-sky-200"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Botones para añadir a la galería de clase, descargar o imprimir -->
+          <div class="flex flex-col sm:flex-row flex-wrap gap-3 pt-2">
+            <button
+              type="button"
+              onclick="publishPosterToGallery()"
+              class="flex-1 flex items-center justify-center gap-2 px-5 py-4 rounded-2xl font-black text-base bg-emerald-600 hover:bg-emerald-700 text-white border-2 border-emerald-700 shadow-md transition cursor-pointer focus:outline-none focus:ring-4 focus:ring-emerald-300"
+            >
+              <span class="text-xl" aria-hidden="true">🌟</span>
+              <span>Añadir a la galería de clase</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="downloadCurrentPoster()"
+              class="flex items-center justify-center gap-2 px-5 py-4 rounded-2xl font-extrabold text-base bg-sky-600 hover:bg-sky-700 text-white border-2 border-sky-700 shadow-sm transition cursor-pointer focus:outline-none focus:ring-4 focus:ring-sky-300"
+            >
+              <span class="text-xl" aria-hidden="true">⬇️</span>
+              <span>Descargar cartel</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="printPoster()"
+              class="flex items-center justify-center gap-2 px-5 py-4 rounded-2xl font-extrabold text-base bg-amber-400 hover:bg-amber-500 text-slate-950 border-2 border-amber-500 shadow-sm transition cursor-pointer focus:outline-none focus:ring-4 focus:ring-amber-300"
+            >
+              <span class="text-xl" aria-hidden="true">🖨️</span>
+              <span>Imprimir</span>
+            </button>
+          </div>
+
+          <div id="prosumer-status-msg" role="status" aria-live="polite" class="hidden rounded-2xl p-3.5 font-extrabold text-sm sm:text-base border-2"></div>
+        </div>
+
+        <!-- Vista previa en vivo del cartel y galería de clase -->
+        <div class="lg:col-span-5 space-y-6">
+          <!-- Vista previa del cartel -->
+          <div class="bg-white rounded-3xl border-2 border-sky-200 p-4 sm:p-5 shadow-md space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-black text-slate-900">Vista previa del cartel</h3>
+              <span id="preview-env-tag" class="px-3 py-1 rounded-full text-xs font-black bg-sky-100 text-sky-900 border border-sky-300">
+                🌊 MAR
+              </span>
+            </div>
+
+            <div id="poster-preview-card" class="rounded-3xl border-4 border-sky-400 bg-gradient-to-b from-sky-50 to-white p-4 space-y-3 shadow-sm">
+              <div class="flex items-center justify-between gap-2">
+                <span id="preview-word-title" class="text-2xl sm:text-3xl font-black tracking-wide text-slate-900 uppercase">
+                  MI PISTA
+                </span>
+                <span class="text-2xl" aria-hidden="true">🔎</span>
+              </div>
+
+              <div class="rounded-2xl overflow-hidden border-2 border-slate-200 bg-white">
+                <img id="poster-preview-img" src="" alt="Vista previa del dibujo del cartel" class="w-full h-48 object-contain bg-white block" />
+              </div>
+
+              <p id="preview-clue-text" class="text-base font-bold text-slate-800 bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 min-h-[3.5rem]">
+                Dibuja o escribe una pista para compartir con tu equipo.
+              </p>
+            </div>
+          </div>
+
+          <!-- Galería de carteles creados en clase -->
+          <div class="bg-white rounded-3xl border-2 border-emerald-200 p-4 sm:p-5 shadow-md space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-black text-slate-900">Galería de clase</h3>
+              <span id="gallery-count-badge" class="px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-900 border border-emerald-300">
+                0 carteles
+              </span>
+            </div>
+            <p class="text-sm font-semibold text-slate-600">
+              Aquí aparecen los carteles y pistas creados por el alumnado. Puedes tocar cualquiera para cargarlo o descargarlo.
+            </p>
+            <div id="poster-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[30rem] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODO 3: DATOS DE CLASE                                                -->
+    <!-- ===================================================================== -->
+    <section id="panel-datos" role="tabpanel" aria-labelledby="tab-datos" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl border-2 border-emerald-200 p-5 sm:p-7 shadow-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900">
+              Datos de clase: resolver y crear
+            </h2>
+            <p class="text-sm sm:text-base font-semibold text-slate-600 mt-1">
+              Contamos juntos cuántos retos del mar y de la montaña se han resuelto y cuántos carteles ha creado la clase.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onclick="resetClassRound()"
+            class="flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl font-black text-sm sm:text-base bg-rose-100 hover:bg-rose-200 text-rose-950 border-2 border-rose-300 transition cursor-pointer focus:outline-none focus:ring-4 focus:ring-rose-200 shrink-0"
+          >
+            <span class="text-xl" aria-hidden="true">🔄</span>
+            <span>Reiniciar ronda</span>
+          </button>
+        </div>
+
+        <!-- Cuatro tarjetas contables grandes y visuales -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+          <div class="rounded-3xl bg-sky-50 border-2 border-sky-300 p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-black uppercase tracking-wide text-sky-900">Retos del Mar</span>
+              <span class="text-3xl" aria-hidden="true">🌊</span>
+            </div>
+            <div id="stat-sea-solved" class="text-4xl sm:text-5xl font-black text-sky-950 my-2">0 / 3</div>
+            <div id="fichas-sea-solved" class="flex flex-wrap gap-1.5 min-h-[1.75rem]" aria-hidden="true"></div>
+          </div>
+
+          <div class="rounded-3xl bg-emerald-50 border-2 border-emerald-300 p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-black uppercase tracking-wide text-emerald-900">Retos de Montaña</span>
+              <span class="text-3xl" aria-hidden="true">🏔️</span>
+            </div>
+            <div id="stat-mountain-solved" class="text-4xl sm:text-5xl font-black text-emerald-950 my-2">0 / 3</div>
+            <div id="fichas-mountain-solved" class="flex flex-wrap gap-1.5 min-h-[1.75rem]" aria-hidden="true"></div>
+          </div>
+
+          <div class="rounded-3xl bg-amber-50 border-2 border-amber-300 p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-black uppercase tracking-wide text-amber-900">Carteles creados</span>
+              <span class="text-3xl" aria-hidden="true">🎨</span>
+            </div>
+            <div id="stat-posters-total" class="text-4xl sm:text-5xl font-black text-amber-950 my-2">0</div>
+            <div id="fichas-posters-total" class="flex flex-wrap gap-1.5 min-h-[1.75rem]" aria-hidden="true"></div>
+          </div>
+
+          <div class="rounded-3xl bg-violet-50 border-2 border-violet-300 p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-black uppercase tracking-wide text-violet-900">Total de logros</span>
+              <span class="text-3xl" aria-hidden="true">⭐</span>
+            </div>
+            <div id="stat-grand-total" class="text-4xl sm:text-5xl font-black text-violet-950 my-2">0</div>
+            <p class="text-xs sm:text-sm font-bold text-violet-900">
+              Retos resueltos + creaciones
+            </p>
+          </div>
+        </div>
+
+        <!-- Gráfico de barras sencillo y de alto contraste -->
+        <div class="mt-8 bg-slate-50 rounded-3xl border-2 border-slate-200 p-5 sm:p-6 space-y-5">
+          <h3 class="text-lg sm:text-xl font-black text-slate-900">
+            Gráfico de barras de la clase
+          </h3>
+
+          <div class="space-y-4">
+            <!-- Barra 1: Mar resuelto -->
+            <div>
+              <div class="flex justify-between text-sm sm:text-base font-extrabold text-slate-800 mb-1.5">
+                <span>🌊 Problemas resueltos en el Mar</span>
+                <span id="bar-label-sea">0</span>
+              </div>
+              <div class="w-full h-8 rounded-2xl bg-slate-200 overflow-hidden border border-slate-300">
+                <div id="bar-fill-sea" class="h-full bg-sky-500 transition-all duration-500 rounded-2xl flex items-center justify-end pr-3 text-white font-black text-xs" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <!-- Barra 2: Montaña resuelta -->
+            <div>
+              <div class="flex justify-between text-sm sm:text-base font-extrabold text-slate-800 mb-1.5">
+                <span>🏔️ Problemas resueltos en la Montaña</span>
+                <span id="bar-label-mountain">0</span>
+              </div>
+              <div class="w-full h-8 rounded-2xl bg-slate-200 overflow-hidden border border-slate-300">
+                <div id="bar-fill-mountain" class="h-full bg-emerald-600 transition-all duration-500 rounded-2xl flex items-center justify-end pr-3 text-white font-black text-xs" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <!-- Barra 3: Creaciones prosumidor -->
+            <div>
+              <div class="flex justify-between text-sm sm:text-base font-extrabold text-slate-800 mb-1.5">
+                <span>🎨 Carteles y pistas creados (Prosumidor)</span>
+                <span id="bar-label-posters">0</span>
+              </div>
+              <div class="w-full h-8 rounded-2xl bg-slate-200 overflow-hidden border border-slate-300">
+                <div id="bar-fill-posters" class="h-full bg-amber-500 transition-all duration-500 rounded-2xl flex items-center justify-end pr-3 text-slate-950 font-black text-xs" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Área dedicada únicamente a la impresión del cartel activo -->
+  <div id="print-container" class="hidden print-only-area p-8 text-center"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * SISTEMA DE SONIDO SUAVE CON WEB AUDIO API (SILENCIABLE)
+     * Genera tonos cálidos y breves sin necesidad de archivos externos.
+     * =========================================================================
+     */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function getContext() {
+        try {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) ctx = new AudioCtx();
+          }
+          if (ctx && ctx.state === 'suspended') {
+            ctx.resume();
+          }
+          return ctx;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function playTone(freq, duration, type = 'sine', delay = 0, gainPeak = 0.08) {
+        if (!enabled) return;
+        const audio = getContext();
+        if (!audio) return;
+
+        try {
+          const now = audio.currentTime + delay;
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(audio.destination);
+
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (err) {
+          // Ignorar errores de audio en entornos restringidos
+        }
+      }
+
+      return {
+        isEnabled: () => enabled,
+        setEnabled: (val) => { enabled = Boolean(val); },
+        tap: () => playTone(520, 0.08, 'triangle', 0, 0.05),
+        zoom: () => {
+          playTone(440, 0.09, 'sine', 0, 0.06);
+          playTone(660, 0.11, 'sine', 0.06, 0.06);
+        },
+        success: () => {
+          playTone(523.25, 0.14, 'triangle', 0, 0.08);
+          playTone(659.25, 0.14, 'triangle', 0.11, 0.08);
+          playTone(783.99, 0.24, 'triangle', 0.22, 0.09);
+        },
+        gentleTryAgain: () => {
+          playTone(330, 0.14, 'sine', 0, 0.06);
+          playTone(293.66, 0.16, 'sine', 0.12, 0.05);
+        },
+        create: () => {
+          playTone(587.33, 0.12, 'triangle', 0, 0.07);
+          playTone(880, 0.2, 'triangle', 0.1, 0.07);
+        }
+      };
+    })();
+
+    function toggleSound() {
+      const nextState = !SoundFX.isEnabled();
+      SoundFX.setEnabled(nextState);
+
+      const icon = nextState ? '🔊' : '🔇';
+      const label = nextState ? 'Sonido ON' : 'Silencio';
+
+      ['mobile', 'desktop'].forEach((suffix) => {
+        const iconEl = document.getElementById(`sound-icon-${suffix}`);
+        const labelEl = document.getElementById(`sound-label-${suffix}`);
+        const btnEl = suffix === 'mobile'
+          ? document.getElementById('btn-toggle-sound')
+          : document.getElementById('btn-toggle-sound-desktop');
+
+        if (iconEl) iconEl.textContent = icon;
+        if (labelEl) labelEl.textContent = label;
+        if (btnEl) btnEl.setAttribute('aria-pressed', String(nextState));
+      });
+
+      if (nextState) SoundFX.tap();
+    }
+
+    /**
+     * =========================================================================
+     * DATOS DE LOS RETOS DE RESOLUCIÓN DE PROBLEMAS (MAR Y MONTAÑA)
+     * =========================================================================
+     */
+    const CHALLENGES = [
+      {
+        id: 'mar-sol',
+        env: 'mar',
+        title: '¡Mucho sol en la arena!',
+        prompt: 'El sol pega fuerte en la playa y no hay sombra. Coloca la sombrilla en el lugar marcado de la arena.',
+        clue: 'Mira la zona de arena seca cerca de la toalla donde hace calor.',
+        target: { x: 520, y: 295, label: 'Aquí da sombra' },
+        wrongFeedback: {
+          'flotador': 'El flotador sirve para flotar en el agua, pero no da sombra en la arena.',
+          'brujula': 'La brújula indica el norte, no tapa el sol en la playa.'
+        },
+        successMessage: '¡Muy bien! La sombrilla da sombra fresca en la playa.',
+        choices: [
+          { id: 'sombrilla', name: 'Sombrilla', icon: '⛱️', correct: true },
+          { id: 'flotador', name: 'Flotador', icon: '🛟', correct: false },
+          { id: 'brujula', name: 'Brújula', icon: '🧭', correct: false }
+        ]
+      },
+      {
+        id: 'montana-niebla',
+        env: 'montana',
+        title: '¡Niebla y sendero por marcar!',
+        prompt: 'Ha bajado la niebla en el camino de la montaña. Pon la baliza de sendero en el cruce para no perder el camino.',
+        clue: 'Busca el cruce del sendero de tierra entre los pinos y las rocas.',
+        target: { x: 430, y: 315, label: 'Cruce del sendero' },
+        wrongFeedback: {
+          'ancla': 'Un ancla es para sujetar barcos en el mar, no para marcar caminos en la montaña.',
+          'gafas-buceo': 'Las gafas de buceo son para mirar bajo el agua, no para caminar con niebla.'
+        },
+        successMessage: '¡Genial! La baliza señala bien el camino en la montaña.',
+        choices: [
+          { id: 'ancla', name: 'Ancla', icon: '⚓', correct: false },
+          { id: 'baliza', name: 'Baliza de ruta', icon: '🚩', correct: true },
+          { id: 'gafas-buceo', name: 'Gafas de agua', icon: '🥽', correct: false }
+        ]
+      },
+      {
+        id: 'mar-residuo',
+        env: 'mar',
+        title: '¡Cuidemos la orilla del mar!',
+        prompt: 'Ha llegado una botella a la orilla de la playa y puede molestar a los animales. Coloca la papelera de reciclaje junto al paseo.',
+        clue: 'Fíjate en el borde de la playa cerca del camino.',
+        target: { x: 210, y: 310, label: 'Zona de reciclaje' },
+        wrongFeedback: {
+          'linterna': 'La linterna alumbra de noche, pero no recoge residuos de la playa.',
+          'pala-nieve': 'La pala de nieve es para el invierno en la montaña.'
+        },
+        successMessage: '¡Estupendo! Así cuidamos el mar y dejamos limpia la playa.',
+        choices: [
+          { id: 'papelera', name: 'Papelera', icon: '♻️', correct: true },
+          { id: 'linterna', name: 'Linterna', icon: '🔦', correct: false },
+          { id: 'pala-nieve', name: 'Pala de nieve', icon: '🛷', correct: false }
+        ]
+      },
+      {
+        id: 'montana-lluvia',
+        env: 'montana',
+        title: '¡Chaparrón sorpresa en la montaña!',
+        prompt: 'Una nube gris suelta gotas de lluvia en el bosque. Pon el refugio o chubasquero en la zona marcada para resguardarse.',
+        clue: 'Observa el claro del bosque junto a los árboles.',
+        target: { x: 560, y: 295, label: 'Refugio del bosque' },
+        wrongFeedback: {
+          'toalla-playa': 'Una toalla fina no protege bien del chaparrón en la montaña.',
+          'caracola': 'Una caracola es un tesoro del mar, no un abrigo contra la lluvia.'
+        },
+        successMessage: '¡Fantástico! Ahora estamos protegidos de la lluvia en la montaña.',
+        choices: [
+          { id: 'toalla-playa', name: 'Toalla ligera', icon: '🏖️', correct: false },
+          { id: 'caracola', name: 'Caracola', icon: '🐚', correct: false },
+          { id: 'chubasquero', name: 'Chubasquero', icon: '🧥', correct: true }
+        ]
+      },
+      {
+        id: 'mar-barco',
+        env: 'mar',
+        title: '¡Orientación para el barco en el mar!',
+        prompt: 'Llega la tarde en el mar y el barco necesita ver bien la costa. Coloca el faro en la punta rocosa.',
+        clue: 'Mira la roca alta junto al agua donde se guía a los barcos.',
+        target: { x: 675, y: 210, label: 'Punta del faro' },
+        wrongFeedback: {
+          'mochila': 'La mochila se lleva en la espalda al caminar, no alumbra el mar desde la roca.',
+          'seta': 'Las setas crecen en el bosque, no guían barcos en el mar.'
+        },
+        successMessage: '¡Bravo! El faro ilumina el mar para guiar al barco.',
+        choices: [
+          { id: 'mochila', name: 'Mochila', icon: '🎒', correct: false },
+          { id: 'faro', name: 'Faro', icon: '🗼', correct: true },
+          { id: 'seta', name: 'Seta', icon: '🍄', correct: false }
+        ]
+      },
+      {
+        id: 'montana-sed',
+        env: 'montana',
+        title: '¡Sed después de caminar!',
+        prompt: 'Tras subir un buen rato por la montaña, toca hidratarse. Coloca la cantimplora en la zona de descanso.',
+        clue: 'Fíjate en la piedra plana de descanso junto al sendero.',
+        target: { x: 265, y: 345, label: 'Lugar de descanso' },
+        wrongFeedback: {
+          'estrella-mar': 'La estrella de mar vive en el agua salada, no sirve para beber en la ruta.',
+          'cubo-arena': 'El cubo es para jugar en la arena, no para beber agua limpia en la ruta.'
+        },
+        successMessage: '¡Muy bien! La cantimplora ayuda a reponer fuerzas en la montaña.',
+        choices: [
+          { id: 'cantimplora', name: 'Cantimplora', icon: '🥤', correct: true },
+          { id: 'estrella-mar', name: 'Estrella de mar', icon: '⭐', correct: false },
+          { id: 'cubo-arena', name: 'Cubo de playa', icon: '🪣', correct: false }
+        ]
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * ESTADO GLOBAL DE LA APLICACIÓN
+     * =========================================================================
+     */
+    const state = {
+      activeTab: 'resolver',
+      currentChallengeIdx: 0,
+      solvedIds: new Set(),
+      selectedChoiceId: null,
+      draggedChoiceId: null,
+      zoomActive: false,
+      lensPos: { x: 520, y: 295 },
+      prosumerScene: 'mar',
+      brushColor: '#0284c7',
+      brushSize: 11,
+      canvasHistory: [],
+      posters: []
+    };
+
+    /**
+     * =========================================================================
+     * NAVEGACIÓN ENTRE PESTAÑAS (ACCESIBLE CON TECLADO Y TÁCTIL)
+     * =========================================================================
+     */
+    function switchTab(tabName) {
+      SoundFX.tap();
+      state.activeTab = tabName;
+
+      const tabs = ['resolver', 'prosumidor', 'datos'];
+      tabs.forEach((t) => {
+        const btn = document.getElementById(`tab-${t}`);
+        const panel = document.getElementById(`panel-${t}`);
+        const isSelected = t === tabName;
+
+        if (btn) {
+          btn.setAttribute('aria-selected', String(isSelected));
+          if (isSelected) {
+            btn.className = 'tab-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 px-3 py-3 sm:px-5 sm:py-3.5 rounded-2xl font-extrabold text-xs sm:text-base border-2 transition cursor-pointer bg-sky-600 border-sky-700 text-white shadow-md focus:outline-none focus:ring-4 focus:ring-sky-300';
+          } else {
+            btn.className = 'tab-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 px-3 py-3 sm:px-5 sm:py-3.5 rounded-2xl font-extrabold text-xs sm:text-base border-2 transition cursor-pointer bg-white border-slate-300 text-slate-800 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-sky-200';
+          }
+        }
+
+        if (panel) {
+          panel.classList.toggle('hidden', !isSelected);
+        }
+      });
+
+      if (tabName === 'prosumidor') {
+        resizeProsumerCanvas(false);
+        updatePosterPreview();
+      } else if (tabName === 'datos') {
+        renderClassStats();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * MODO 1: RESOLVER EN EL PAISAJE (SVG + LUPA + ARRASTRAR Y TOCAR)
+     * =========================================================================
+     */
+    function getCurrentChallenge() {
+      return CHALLENGES[state.currentChallengeIdx];
+    }
+
+    function buildLandscapeSVG(challenge, isSolved) {
+      const isMar = challenge.env === 'mar';
+      const solvedChoice = challenge.choices.find((c) => c.correct);
+
+      // Cielo y sol/nubes compartidos
+      let svg = `
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${isMar ? '#38bdf8' : '#7dd3fc'}" />
+            <stop offset="100%" stop-color="${isMar ? '#e0f2fe' : '#fef9c3'}" />
+          </linearGradient>
+          <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0284c7" />
+            <stop offset="100%" stop-color="#0369a1" />
+          </linearGradient>
+          <linearGradient id="sandGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fde68a" />
+            <stop offset="100%" stop-color="#fcd34d" />
+          </linearGradient>
+          <linearGradient id="mtnBackGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#64748b" />
+            <stop offset="100%" stop-color="#475569" />
+          </linearGradient>
+          <linearGradient id="meadowGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4ade80" />
+            <stop offset="100%" stop-color="#16a34a" />
+          </linearGradient>
+        </defs>
+
+        <!-- Cielo -->
+        <rect x="0" y="0" width="800" height="460" fill="url(#skyGrad)" />
+
+        <!-- Sol -->
+        <circle cx="115" cy="82" r="38" fill="#facc15" stroke="#eab308" stroke-width="4" />
+
+        <!-- Nubes -->
+        <g fill="#ffffff" opacity="0.92">
+          <circle cx="290" cy="75" r="22" />
+          <circle cx="315" cy="68" r="26" />
+          <circle cx="342" cy="76" r="20" />
+          <rect x="290" y="74" width="52" height="22" rx="11" />
+
+          <circle cx="620" cy="65" r="18" />
+          <circle cx="642" cy="60" r="22" />
+          <circle cx="664" cy="67" r="17" />
+          <rect x="620" y="65" width="44" height="19" rx="9" />
+        </g>
+      `;
+
+      if (isMar) {
+        svg += `
+          <!-- Horizonte del mar -->
+          <rect x="0" y="185" width="800" height="105" fill="url(#seaGrad)" />
+          <!-- Olas suaves -->
+          <path d="M 40 215 Q 75 205 110 215 T 180 215" fill="none" stroke="#bae6fd" stroke-width="4" stroke-linecap="round" />
+          <path d="M 320 235 Q 355 225 390 235 T 460 235" fill="none" stroke="#bae6fd" stroke-width="4" stroke-linecap="round" />
+          <path d="M 540 205 Q 570 197 600 205" fill="none" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round" />
+
+          <!-- Roca lateral derecha donde puede ir el faro -->
+          <path d="M 610 250 Q 675 160 755 245 L 800 260 L 800 320 L 600 320 Z" fill="#94a3b8" stroke="#475569" stroke-width="3" />
+
+          <!-- Arena de la playa -->
+          <path d="M 0 265 Q 250 245 520 270 Q 680 285 800 275 L 800 460 L 0 460 Z" fill="url(#sandGrad)" />
+
+          <!-- Toalla de playa decorativa -->
+          <rect x="330" y="325" width="120" height="58" rx="10" fill="#fb7185" stroke="#e11d48" stroke-width="3" />
+          <line x1="345" y1="325" x2="345" y2="383" stroke="#fff1f2" stroke-width="4" />
+          <line x1="435" y1="325" x2="435" y2="383" stroke="#fff1f2" stroke-width="4" />
+        `;
+      } else {
+        svg += `
+          <!-- Cumbres lejanas de montaña -->
+          <polygon points="60,240 220,95 390,240" fill="url(#mtnBackGrad)" />
+          <polygon points="220,95 182,130 205,135 220,124 236,136 258,130" fill="#f8fafc" />
+
+          <polygon points="310,240 500,75 710,240" fill="#475569" />
+          <polygon points="500,75 458,112 484,118 500,104 518,118 542,112" fill="#f8fafc" />
+
+          <!-- Ladera verde y sendero de montaña -->
+          <path d="M 0 225 Q 380 195 800 235 L 800 460 L 0 460 Z" fill="url(#meadowGrad)" />
+          <path d="M 110 460 Q 250 350 430 315 Q 590 285 760 225" fill="none" stroke="#fde68a" stroke-width="28" stroke-linecap="round" opacity="0.85" />
+          <path d="M 110 460 Q 250 350 430 315 Q 590 285 760 225" fill="none" stroke="#d97706" stroke-width="3" stroke-dasharray="10 10" stroke-linecap="round" />
+
+          <!-- Pinos de montaña -->
+          <g transform="translate(120, 220)">
+            <rect x="-5" y="38" width="10" height="16" fill="#78350f" />
+            <polygon points="0,0 -24,24 24,24" fill="#15803d" />
+            <polygon points="0,14 -28,40 28,40" fill="#166534" />
+          </g>
+          <g transform="translate(690, 245)">
+            <rect x="-5" y="38" width="10" height="16" fill="#78350f" />
+            <polygon points="0,0 -24,24 24,24" fill="#15803d" />
+            <polygon points="0,14 -28,40 28,40" fill="#166534" />
+          </g>
+        `;
+      }
+
+      // Zona objetivo interactiva o elemento ya colocado
+      const tx = challenge.target.x;
+      const ty = challenge.target.y;
+
+      if (isSolved && solvedChoice) {
+        svg += `
+          <g id="placed-solution" transform="translate(${tx}, ${ty})" class="animate-pop">
+            <circle cx="0" cy="0" r="46" fill="#dcfce7" stroke="#16a34a" stroke-width="4" />
+            <text x="0" y="14" text-anchor="middle" font-size="42">${solvedChoice.icon}</text>
+            <rect x="-78" y="48" width="156" height="28" rx="14" fill="#15803d" />
+            <text x="0" y="67" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">${solvedChoice.name}</text>
+          </g>
+        `;
+      } else {
+        svg += `
+          <g
+            id="drop-target-zone"
+            data-drop-target="true"
+            role="button"
+            tabindex="0"
+            aria-label="Zona para colocar la solución: ${challenge.target.label}"
+            transform="translate(${tx}, ${ty})"
+            class="cursor-pointer"
+          >
+            <circle cx="0" cy="0" r="46" fill="#ffffff" fill-opacity="0.78" stroke="#0284c7" stroke-width="4" stroke-dasharray="10 7" />
+            <text x="0" y="8" text-anchor="middle" fill="#0369a1" font-size="24" font-weight="900">+</text>
+            <rect x="-86" y="48" width="172" height="28" rx="14" fill="#0f172a" fill-opacity="0.88" />
+            <text x="0" y="67" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">${challenge.target.label}</text>
+          </g>
+        `;
+      }
+
+      return svg;
+    }
+
+    function renderChallenge() {
+      const challenge = getCurrentChallenge();
+      const isSolved = state.solvedIds.has(challenge.id);
+      const isMar = challenge.env === 'mar';
+
+      // Etiquetas superiores
+      const envBadge = document.getElementById('challenge-env-badge');
+      envBadge.textContent = isMar ? '🌊 Entorno: Mar' : '🏔️ Entorno: Montaña';
+      envBadge.className = isMar
+        ? 'px-3.5 py-1 rounded-full text-xs sm:text-sm font-black uppercase tracking-wide bg-sky-100 text-sky-900 border border-sky-300'
+        : 'px-3.5 py-1 rounded-full text-xs sm:text-sm font-black uppercase tracking-wide bg-emerald-100 text-emerald-900 border border-emerald-300';
+
+      document.getElementById('challenge-counter-badge').textContent =
+        `Reto ${state.currentChallengeIdx + 1} de ${CHALLENGES.length}`;
+
+      document.getElementById('challenge-solved-pill').classList.toggle('hidden', !isSolved);
+      document.getElementById('challenge-title').textContent = challenge.title;
+      document.getElementById('challenge-prompt').textContent = challenge.prompt;
+      document.getElementById('challenge-clue').textContent = challenge.clue;
+
+      // Chips de selección rápida
+      const chipsContainer = document.getElementById('challenge-selector-chips');
+      chipsContainer.innerHTML = '';
+      CHALLENGES.forEach((item, idx) => {
+        const done = state.solvedIds.has(item.id);
+        const active = idx === state.currentChallengeIdx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => {
+          SoundFX.tap();
+          state.currentChallengeIdx = idx;
+          state.selectedChoiceId = null;
+          renderChallenge();
+        };
+        btn.className = `px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition cursor-pointer flex items-center gap-1.5 ${
+          active
+            ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+            : done
+              ? 'bg-emerald-100 text-emerald-950 border-emerald-400 hover:bg-emerald-200'
+              : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100'
+        }`;
+        btn.innerHTML = `
+          <span>${item.env === 'mar' ? '🌊' : '🏔️'}</span>
+          <span>Reto ${idx + 1}</span>
+          ${done ? '<span aria-hidden="true">✓</span>' : ''}
+        `;
+        chipsContainer.appendChild(btn);
+      });
+
+      // SVG del paisaje
+      const svgEl = document.getElementById('landscape-svg');
+      const svgMarkup = buildLandscapeSVG(challenge, isSolved);
+      svgEl.innerHTML = svgMarkup;
+
+      // Sincronizar interior de la lupa
+      const lensInner = document.getElementById('lens-inner');
+      lensInner.innerHTML = `<svg viewBox="0 0 800 460" class="w-full h-full block">${svgMarkup}</svg>`;
+      updateLensPosition(state.lensPos.x, state.lensPos.y);
+
+      // Eventos táctiles, ratón y teclado sobre zona objetivo
+      const dropZone = document.getElementById('drop-target-zone');
+      if (dropZone) {
+        dropZone.addEventListener('click', () => handleTargetActivation());
+        dropZone.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleTargetActivation();
+          }
+        });
+        dropZone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+        });
+        dropZone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          const id = e.dataTransfer?.getData('text/plain') || state.draggedChoiceId;
+          if (id) attemptChoiceOnTarget(id);
+        });
+      }
+
+      // Renderizar opciones de respuesta
+      const choicesContainer = document.getElementById('choices-container');
+      choicesContainer.innerHTML = '';
+
+      challenge.choices.forEach((choice) => {
+        const isSelected = state.selectedChoiceId === choice.id;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.draggable = !isSolved;
+        card.disabled = isSolved && !choice.correct;
+        card.setAttribute('aria-pressed', String(isSelected));
+
+        card.className = `w-full flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl border-2 text-left transition cursor-pointer select-none ${
+          isSolved && choice.correct
+            ? 'bg-emerald-100 border-emerald-500 text-emerald-950 shadow-sm'
+            : isSelected
+              ? 'bg-sky-100 border-sky-600 text-sky-950 ring-4 ring-sky-200 shadow-md'
+              : 'bg-white border-slate-200 hover:border-sky-400 hover:bg-sky-50/60 text-slate-900 shadow-sm'
+        }`;
+
+        card.addEventListener('click', () => {
+          if (isSolved) return;
+          SoundFX.tap();
+          state.selectedChoiceId = choice.id;
+          setFeedback(
+            '👉',
+            `Has elegido «${choice.name}». Ahora toca la zona marcada en el paisaje o pulsa de nuevo para probar.`,
+            'info'
+          );
+          renderChallenge();
+        });
+
+        card.addEventListener('dragstart', (e) => {
+          if (isSolved) return;
+          state.draggedChoiceId = choice.id;
+          state.selectedChoiceId = choice.id;
+          if (e.dataTransfer) {
+            e.dataTransfer.setData('text/plain', choice.id);
+          }
+        });
+
+        card.addEventListener('dragend', () => {
+          state.draggedChoiceId = null;
+        });
+
+        card.innerHTML = `
+          <span class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-3xl shrink-0" aria-hidden="true">
+            ${choice.icon}
+          </span>
+          <div class="flex-1 min-w-0">
+            <div class="text-base sm:text-lg font-black leading-tight truncate">${choice.name}</div>
+            <div class="text-xs font-bold text-slate-500 mt-0.5">
+              ${isSolved && choice.correct ? 'Colocado en el paisaje' : 'Arrastra o toca aquí'}
+            </div>
+          </div>
+        `;
+
+        choicesContainer.appendChild(card);
+      });
+
+      if (isSolved) {
+        setFeedback('🌟', challenge.successMessage, 'success');
+      } else if (!state.selectedChoiceId) {
+        setFeedback(
+          '💡',
+          'Arrastra el objeto adecuado a la zona punteada del paisaje o tócalo y luego toca la zona.',
+          'info'
+        );
+      }
+    }
+
+    function handleTargetActivation() {
+      const challenge = getCurrentChallenge();
+      if (state.solvedIds.has(challenge.id)) return;
+
+      if (!state.selectedChoiceId) {
+        SoundFX.gentleTryAgain();
+        setFeedback(
+          '👆',
+          'Primero elige o arrastra uno de los objetos de la derecha y luego toca la zona del paisaje.',
+          'warning'
+        );
+        return;
+      }
+
+      attemptChoiceOnTarget(state.selectedChoiceId);
+    }
+
+    function attemptChoiceOnTarget(choiceId) {
+      const challenge = getCurrentChallenge();
+      const chosen = challenge.choices.find((c) => c.id === choiceId);
+      if (!chosen) return;
+
+      if (chosen.correct) {
+        state.solvedIds.add(challenge.id);
+        state.selectedChoiceId = null;
+        SoundFX.success();
+        renderChallenge();
+        setFeedback('🎉', challenge.successMessage, 'success');
+      } else {
+        SoundFX.gentleTryAgain();
+        const specificMsg = challenge.wrongFeedback[chosen.id] ||
+          `«${chosen.name}» no resuelve este problema. Usa la lupa o revisa la pista.`;
+        setFeedback('🔎', specificMsg, 'warning');
+      }
+    }
+
+    function setFeedback(icon, text, variant) {
+      const banner = document.getElementById('feedback-banner');
+      const iconEl = document.getElementById('feedback-icon');
+      const textEl = document.getElementById('feedback-text');
+
+      iconEl.textContent = icon;
+      textEl.textContent = text;
+
+      if (variant === 'success') {
+        banner.className = 'mt-4 rounded-2xl border-2 p-4 flex items-center gap-3.5 bg-emerald-50 border-emerald-400 text-emerald-950 animate-pop';
+      } else if (variant === 'warning') {
+        banner.className = 'mt-4 rounded-2xl border-2 p-4 flex items-center gap-3.5 bg-amber-50 border-amber-400 text-amber-950';
+      } else {
+        banner.className = 'mt-4 rounded-2xl border-2 p-4 flex items-center gap-3.5 bg-sky-50 border-sky-200 text-slate-900';
+      }
+    }
+
+    function prevChallenge() {
+      SoundFX.tap();
+      state.currentChallengeIdx =
+        (state.currentChallengeIdx - 1 + CHALLENGES.length) % CHALLENGES.length;
+      state.selectedChoiceId = null;
+      renderChallenge();
+    }
+
+    function nextChallenge() {
+      SoundFX.tap();
+      state.currentChallengeIdx = (state.currentChallengeIdx + 1) % CHALLENGES.length;
+      state.selectedChoiceId = null;
+      renderChallenge();
+    }
+
+    /**
+     * =========================================================================
+     * LUPA Y AMPLIACIÓN SOBRE EL PAISAJE
+     * =========================================================================
+     */
+    function toggleZoom() {
+      SoundFX.zoom();
+      state.zoomActive = !state.zoomActive;
+
+      const btn = document.getElementById('btn-zoom-toggle');
+      const btnText = document.getElementById('zoom-btn-text');
+      const wrapper = document.getElementById('landscape-zoom-wrapper');
+      const lens = document.getElementById('magnifying-lens');
+      const banner = document.getElementById('zoom-active-banner');
+
+      btn.setAttribute('aria-pressed', String(state.zoomActive));
+
+      if (state.zoomActive) {
+        btn.className = 'flex items-center gap-2 px-4 py-3.5 rounded-2xl font-extrabold text-sm sm:text-base border-2 transition cursor-pointer shadow-md bg-amber-400 border-amber-600 text-slate-950 focus:outline-none focus:ring-4 focus:ring-amber-300';
+        btnText.textContent = 'Quitar lupa';
+        wrapper.style.transform = 'scale(1.16)';
+        lens.classList.remove('hidden');
+        banner.classList.remove('hidden');
+        updateLensPosition(state.lensPos.x, state.lensPos.y);
+      } else {
+        btn.className = 'flex items-center gap-2 px-4 py-3.5 rounded-2xl font-extrabold text-sm sm:text-base border-2 transition cursor-pointer shadow-sm bg-amber-100 border-amber-400 text-amber-950 hover:bg-amber-200 focus:outline-none focus:ring-4 focus:ring-amber-300';
+        btnText.textContent = 'Lupa / Ampliar';
+        wrapper.style.transform = 'scale(1)';
+        lens.classList.add('hidden');
+        banner.classList.add('hidden');
+      }
+    }
+
+    function updateLensPosition(svgX, svgY) {
+      const svgEl = document.getElementById('landscape-svg');
+      const lens = document.getElementById('magnifying-lens');
+      const lensInner = document.getElementById('lens-inner');
+      if (!svgEl || !lens || !lensInner || !state.zoomActive) return;
+
+      const rect = svgEl.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const px = Math.max(0, Math.min(rect.width, (svgX / 800) * rect.width));
+      const py = Math.max(0, Math.min(rect.height, (svgY / 460) * rect.height));
+
+      lens.style.left = `${px}px`;
+      lens.style.top = `${py}px`;
+
+      const lensSize = lens.offsetWidth || 160;
+      const scaleFactor = 2.15;
+      const offsetX = (lensSize / 2) - (px * scaleFactor);
+      const offsetY = (lensSize / 2) - (py * scaleFactor);
+
+      lensInner.style.width = `${rect.width}px`;
+      lensInner.style.height = `${rect.height}px`;
+      lensInner.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${scaleFactor})`;
+    }
+
+    function setupLandscapePointerEvents() {
+      const svgEl = document.getElementById('landscape-svg');
+
+      function moveLensFromClient(clientX, clientY) {
+        if (!state.zoomActive) return;
+        const rect = svgEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const svgX = ((clientX - rect.left) / rect.width) * 800;
+        const svgY = ((clientY - rect.top) / rect.height) * 460;
+        state.lensPos = { x: svgX, y: svgY };
+        updateLensPosition(svgX, svgY);
+      }
+
+      svgEl.addEventListener('mousemove', (e) => {
+        moveLensFromClient(e.clientX, e.clientY);
+      });
+
+      svgEl.addEventListener('touchmove', (e) => {
+        if (!state.zoomActive || !e.touches.length) return;
+        const touch = e.touches[0];
+        moveLensFromClient(touch.clientX, touch.clientY);
+      }, { passive: true });
+
+      svgEl.addEventListener('touchstart', (e) => {
+        if (!state.zoomActive || !e.touches.length) return;
+        const touch = e.touches[0];
+        moveLensFromClient(touch.clientX, touch.clientY);
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        if (state.zoomActive) {
+          updateLensPosition(state.lensPos.x, state.lensPos.y);
+        }
+      });
+    }
+
+    /**
+     * =========================================================================
+     * MODO 2: PROSUMIDOR (LIENZO TÁCTIL/RATÓN + CARTEL + GALERÍA)
+     * =========================================================================
+     */
+    let canvasEl = null;
+    let canvasCtx = null;
+    let isDrawing = false;
+    let lastPt = null;
+
+    function initProsumerCanvas() {
+      canvasEl = document.getElementById('prosumer-canvas');
+      canvasCtx = canvasEl.getContext('2d');
+      resizeProsumerCanvas(true);
+
+      function getCanvasPoint(clientX, clientY) {
+        const rect = canvasEl.getBoundingClientRect();
+        const scaleX = canvasEl.width / (rect.width || 1);
+        const scaleY = canvasEl.height / (rect.height || 1);
+        return {
+          x: (clientX - rect.left) * scaleX,
+          y: (clientY - rect.top) * scaleY
+        };
+      }
+
+      function startStroke(clientX, clientY) {
+        saveCanvasSnapshot();
+        isDrawing = true;
+        lastPt = getCanvasPoint(clientX, clientY);
+        canvasCtx.fillStyle = state.brushColor;
+        canvasCtx.beginPath();
+        canvasCtx.arc(lastPt.x, lastPt.y, state.brushSize / 2, 0, Math.PI * 2);
+        canvasCtx.fill();
+      }
+
+      function moveStroke(clientX, clientY) {
+        if (!isDrawing || !lastPt) return;
+        const pt = getCanvasPoint(clientX, clientY);
+        canvasCtx.strokeStyle = state.brushColor;
+        canvasCtx.lineWidth = state.brushSize;
+        canvasCtx.lineCap = 'round';
+        canvasCtx.lineJoin = 'round';
+
+        canvasCtx.beginPath();
+        canvasCtx.moveTo(lastPt.x, lastPt.y);
+        canvasCtx.lineTo(pt.x, pt.y);
+        canvasCtx.stroke();
+
+        lastPt = pt;
+      }
+
+      function endStroke() {
+        if (!isDrawing) return;
+        isDrawing = false;
+        lastPt = null;
+        updatePosterPreview();
+      }
+
+      canvasEl.addEventListener('mousedown', (e) => startStroke(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => moveStroke(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endStroke);
+
+      canvasEl.addEventListener('touchstart', (e) => {
+        if (!e.touches.length) return;
+        e.preventDefault();
+        startStroke(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: false });
+
+      canvasEl.addEventListener('touchmove', (e) => {
+        if (!e.touches.length) return;
+        e.preventDefault();
+        moveStroke(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: false });
+
+      canvasEl.addEventListener('touchend', endStroke);
+
+      window.addEventListener('resize', () => {
+        if (state.activeTab === 'prosumidor') {
+          resizeProsumerCanvas(false);
+          updatePosterPreview();
+        }
+      });
+    }
+
+    function resizeProsumerCanvas(fillFresh) {
+      if (!canvasEl || !canvasCtx) return;
+      const rect = canvasEl.getBoundingClientRect();
+      const targetW = Math.max(300, Math.round(rect.width || 600));
+      const targetH = Math.max(210, Math.round(rect.height || 260));
+
+      if (fillFresh || canvasEl.width === 0) {
+        canvasEl.width = targetW;
+        canvasEl.height = targetH;
+        paintCanvasBackground();
+        return;
+      }
+
+      if (canvasEl.width === targetW && canvasEl.height === targetH) return;
+
+      const temp = document.createElement('canvas');
+      temp.width = canvasEl.width;
+      temp.height = canvasEl.height;
+      temp.getContext('2d').drawImage(canvasEl, 0, 0);
+
+      canvasEl.width = targetW;
+      canvasEl.height = targetH;
+      canvasCtx.drawImage(temp, 0, 0, targetW, targetH);
+    }
+
+    function paintCanvasBackground() {
+      if (!canvasCtx || !canvasEl) return;
+      const w = canvasEl.width;
+      const h = canvasEl.height;
+      const isMar = state.prosumerScene === 'mar';
+
+      const grad = canvasCtx.createLinearGradient(0, 0, 0, h);
+      if (isMar) {
+        grad.addColorStop(0, '#e0f2fe');
+        grad.addColorStop(0.55, '#bae6fd');
+        grad.addColorStop(0.56, '#0284c7');
+        grad.addColorStop(0.76, '#fde68a');
+        grad.addColorStop(1, '#fcd34d');
+      } else {
+        grad.addColorStop(0, '#e0f2fe');
+        grad.addColorStop(0.55, '#fef9c3');
+        grad.addColorStop(0.56, '#86efac');
+        grad.addColorStop(1, '#22c55e');
+      }
+
+      canvasCtx.fillStyle = grad;
+      canvasCtx.fillRect(0, 0, w, h);
+    }
+
+    function saveCanvasSnapshot() {
+      if (!canvasCtx || !canvasEl) return;
+      if (state.canvasHistory.length >= 15) {
+        state.canvasHistory.shift();
+      }
+      state.canvasHistory.push(canvasCtx.getImageData(0, 0, canvasEl.width, canvasEl.height));
+    }
+
+    function undoCanvasStroke() {
+      SoundFX.tap();
+      if (!canvasCtx || state.canvasHistory.length === 0) return;
+      const snap = state.canvasHistory.pop();
+      canvasCtx.putImageData(snap, 0, 0);
+      updatePosterPreview();
+    }
+
+    function clearDrawingCanvas() {
+      SoundFX.tap();
+      saveCanvasSnapshot();
+      paintCanvasBackground();
+      updatePosterPreview();
+    }
+
+    function stampEmoji(emoji) {
+      SoundFX.tap();
+      if (!canvasCtx || !canvasEl) return;
+      saveCanvasSnapshot();
+      const x = canvasEl.width * (0.25 + Math.random() * 0.5);
+      const y = canvasEl.height * (0.35 + Math.random() * 0.4);
+      const size = Math.max(36, Math.round(canvasEl.height * 0.18));
+      canvasCtx.font = `${size}px "Inter", sans-serif`;
+      canvasCtx.textAlign = 'center';
+      canvasCtx.textBaseline = 'middle';
+      canvasCtx.fillText(emoji, x, y);
+      updatePosterPreview();
+    }
+
+    function setBrushColor(hex) {
+      SoundFX.tap();
+      state.brushColor = hex;
+      document.querySelectorAll('.color-swatch').forEach((el) => {
+        const isCurrent = el.style.backgroundColor === hex || el.getAttribute('aria-label') && hexToRgbString(hex) === getComputedStyle(el).backgroundColor;
+        el.style.borderWidth = isCurrent ? '4px' : '2px';
+        el.style.borderColor = isCurrent ? '#0f172a' : '#ffffff';
+      });
+    }
+
+    function hexToRgbString(hex) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+      return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    function setBrushSize(size) {
+      SoundFX.tap();
+      state.brushSize = size;
+      document.querySelectorAll('.brush-size-btn').forEach((btn, idx) => {
+        const sizes = [5, 11, 20];
+        const active = sizes[idx] === size;
+        btn.className = active
+          ? 'brush-size-btn px-3 py-1.5 rounded-xl text-xs font-black border-2 border-sky-600 bg-sky-100 text-sky-950 cursor-pointer'
+          : 'brush-size-btn px-3 py-1.5 rounded-xl text-xs font-black border-2 border-slate-300 bg-white text-slate-800 cursor-pointer';
+      });
+    }
+
+    function selectProsumerScene(scene) {
+      SoundFX.tap();
+      state.prosumerScene = scene;
+
+      const btnMar = document.getElementById('btn-scene-mar');
+      const btnMon = document.getElementById('btn-scene-montana');
+
+      if (scene === 'mar') {
+        btnMar.setAttribute('aria-pressed', 'true');
+        btnMon.setAttribute('aria-pressed', 'false');
+        btnMar.className = 'flex items-center justify-center gap-2.5 py-4 px-4 rounded-2xl font-black text-base sm:text-lg border-2 transition cursor-pointer bg-sky-600 border-sky-700 text-white shadow-sm focus:outline-none focus:ring-4 focus:ring-sky-300';
+        btnMon.className = 'flex items-center justify-center gap-2.5 py-4 px-4 rounded-2xl font-black text-base sm:text-lg border-2 transition cursor-pointer bg-white border-emerald-300 text-slate-800 hover:bg-emerald-50 focus:outline-none focus:ring-4 focus:ring-emerald-200';
+      } else {
+        btnMar.setAttribute('aria-pressed', 'false');
+        btnMon.setAttribute('aria-pressed', 'true');
+        btnMon.className = 'flex items-center justify-center gap-2.5 py-4 px-4 rounded-2xl font-black text-base sm:text-lg border-2 transition cursor-pointer bg-emerald-600 border-emerald-700 text-white shadow-sm focus:outline-none focus:ring-4 focus:ring-emerald-300';
+        btnMar.className = 'flex items-center justify-center gap-2.5 py-4 px-4 rounded-2xl font-black text-base sm:text-lg border-2 transition cursor-pointer bg-white border-sky-300 text-slate-800 hover:bg-sky-50 focus:outline-none focus:ring-4 focus:ring-sky-200';
+      }
+
+      paintCanvasBackground();
+      state.canvasHistory = [];
+      updatePosterPreview();
+    }
+
+    function setQuickWord(word, clue, scene) {
+      SoundFX.tap();
+      document.getElementById('prosumer-word-input').value = word;
+      document.getElementById('prosumer-clue-input').value = clue;
+      if (scene && scene !== state.prosumerScene) {
+        selectProsumerScene(scene);
+      } else {
+        updatePosterPreview();
+      }
+    }
+
+    function getPosterData() {
+      const wordRaw = document.getElementById('prosumer-word-input').value.trim();
+      const clueRaw = document.getElementById('prosumer-clue-input').value.trim();
+      const imageDataUrl = canvasEl ? canvasEl.toDataURL('image/png') : '';
+
+      return {
+        scene: state.prosumerScene,
+        word: wordRaw || 'MI PISTA',
+        clue: clueRaw || 'Pista creada por el equipo para resolver en clase.',
+        imageDataUrl
+      };
+    }
+
+    function updatePosterPreview() {
+      const data = getPosterData();
+      const isMar = data.scene === 'mar';
+
+      const envTag = document.getElementById('preview-env-tag');
+      envTag.textContent = isMar ? '🌊 MAR' : '🏔️ MONTAÑA';
+      envTag.className = isMar
+        ? 'px-3 py-1 rounded-full text-xs font-black bg-sky-100 text-sky-900 border border-sky-300'
+        : 'px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-900 border border-emerald-300';
+
+      const card = document.getElementById('poster-preview-card');
+      card.className = isMar
+        ? 'rounded-3xl border-4 border-sky-400 bg-gradient-to-b from-sky-50 to-white p-4 space-y-3 shadow-sm'
+        : 'rounded-3xl border-4 border-emerald-500 bg-gradient-to-b from-emerald-50 to-white p-4 space-y-3 shadow-sm';
+
+      document.getElementById('preview-word-title').textContent = data.word;
+      document.getElementById('preview-clue-text').textContent = data.clue;
+      if (data.imageDataUrl) {
+        document.getElementById('poster-preview-img').src = data.imageDataUrl;
+      }
+    }
+
+    function renderPosterCardImage(poster) {
+      const out = document.createElement('canvas');
+      out.width = 720;
+      out.height = 520;
+      const ctx = out.getContext('2d');
+      const isMar = poster.scene === 'mar';
+
+      // Fondo del cartel
+      ctx.fillStyle = isMar ? '#f0f9ff' : '#f0fdf4';
+      ctx.fillRect(0, 0, out.width, out.height);
+
+      // Marco exterior
+      ctx.strokeStyle = isMar ? '#0284c7' : '#16a34a';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(7, 7, out.width - 14, out.height - 14);
+
+      // Cabecera con entorno y palabra
+      ctx.fillStyle = isMar ? '#0369a1' : '#15803d';
+      ctx.font = '900 22px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(isMar ? '🌊 MAR' : '🏔️ MONTAÑA', 36, 52);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '900 36px Inter, sans-serif';
+      ctx.fillText(poster.word.toUpperCase(), 36, 96);
+
+      // Dibujo del alumnado
+      const drawAreaY = 114;
+      const drawAreaH = 270;
+      if (poster.imageDataUrl) {
+        const img = new Image();
+        img.src = poster.imageDataUrl;
+        ctx.drawImage(img, 36, drawAreaY, out.width - 72, drawAreaH);
+      }
+
+      // Caja de pista inferior
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(36, 398, out.width - 72, 86);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(36, 398, out.width - 72, 86);
+
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '700 20px Inter, sans-serif';
+      wrapCanvasText(ctx, poster.clue, 52, 430, out.width - 104, 26);
+
+      return out.toDataURL('image/png');
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      let currentY = y;
+      for (let i = 0; i < words.length; i++) {
+        const testLine = line + words[i] + ' ';
+        if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+          ctx.fillText(line.trim(), x, currentY);
+          line = words[i] + ' ';
+          currentY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line.trim(), x, currentY);
+    }
+
+    function publishPosterToGallery() {
+      const data = getPosterData();
+      const newPoster = {
+        id: `poster-${Date.now()}`,
+        scene: data.scene,
+        word: data.word,
+        clue: data.clue,
+        imageDataUrl: data.imageDataUrl
+      };
+
+      state.posters.unshift(newPoster);
+      SoundFX.create();
+      renderPosterGallery();
+      renderClassStats();
+
+      const statusEl = document.getElementById('prosumer-status-msg');
+      statusEl.className = 'rounded-2xl p-3.5 font-extrabold text-sm sm:text-base border-2 bg-emerald-50 border-emerald-400 text-emerald-950 animate-pop';
+      statusEl.textContent = `🌟 ¡Cartel «${newPoster.word}» añadido a la galería y contado en Datos de clase!`;
+      statusEl.classList.remove('hidden');
+    }
+
+    function renderPosterGallery() {
+      const grid = document.getElementById('poster-gallery-grid');
+      const badge = document.getElementById('gallery-count-badge');
+      badge.textContent = `${state.posters.length} ${state.posters.length === 1 ? 'cartel' : 'carteles'}`;
+
+      if (state.posters.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full rounded-2xl border-2 border-dashed border-slate-200 p-6 text-center text-slate-500 font-bold text-sm">
+            Todavía no hay carteles guardados en esta ronda. Crea uno y pulsa «Añadir a la galería de clase».
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = '';
+      state.posters.forEach((p) => {
+        const card = document.createElement('div');
+        card.className = `rounded-2xl border-2 p-3 flex flex-col justify-between gap-2 bg-white shadow-sm ${
+          p.scene === 'mar' ? 'border-sky-300' : 'border-emerald-300'
+        }`;
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-1 mb-1.5">
+              <span class="text-xs font-black uppercase px-2 py-0.5 rounded-full ${
+                p.scene === 'mar' ? 'bg-sky-100 text-sky-900' : 'bg-emerald-100 text-emerald-900'
+              }">${p.scene === 'mar' ? '🌊 Mar' : '🏔️ Montaña'}</span>
+              <span class="text-xs font-black text-slate-900 truncate">${p.word}</span>
+            </div>
+            <img src="${p.imageDataUrl}" alt="Cartel ${p.word}" class="w-full h-24 object-contain rounded-xl bg-slate-50 border border-slate-100" />
+            <p class="text-xs font-semibold text-slate-700 mt-1.5 line-clamp-2">${p.clue}</p>
+          </div>
+          <button
+            type="button"
+            onclick="downloadSpecificPoster('${p.id}')"
+            class="w-full py-2 px-3 rounded-xl text-xs font-black bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 transition cursor-pointer"
+          >
+            ⬇️ Descargar
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function downloadCurrentPoster() {
+      SoundFX.create();
+      const data = getPosterData();
+      const fullImg = renderPosterCardImage(data);
+      triggerDownload(fullImg, `cartel-${data.word.toLowerCase().replace(/\s+/g, '-')}.png`);
+    }
+
+    function downloadSpecificPoster(id) {
+      const poster = state.posters.find((item) => item.id === id);
+      if (!poster) return;
+      SoundFX.create();
+      const fullImg = renderPosterCardImage(poster);
+      triggerDownload(fullImg, `cartel-${poster.word.toLowerCase().replace(/\s+/g, '-')}.png`);
+    }
+
+    function triggerDownload(dataUrl, filename) {
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function printPoster() {
+      SoundFX.tap();
+      const data = getPosterData();
+      const fullImg = renderPosterCardImage(data);
+      const printBox = document.getElementById('print-container');
+      printBox.innerHTML = `
+        <img src="${fullImg}" alt="Cartel para imprimir" style="max-width: 100%; height: auto; margin: 0 auto;" />
+      `;
+      window.print();
+    }
+
+    /**
+     * =========================================================================
+     * MODO 3: DATOS DE CLASE (CONTADOR VISUAL, FICHAS Y BARRAS)
+     * =========================================================================
+     */
+    function renderClassStats() {
+      const seaChallenges = CHALLENGES.filter((c) => c.env === 'mar');
+      const mountainChallenges = CHALLENGES.filter((c) => c.env === 'montana');
+
+      const seaSolved = seaChallenges.filter((c) => state.solvedIds.has(c.id)).length;
+      const mountainSolved = mountainChallenges.filter((c) => state.solvedIds.has(c.id)).length;
+      const postersCount = state.posters.length;
+      const grandTotal = seaSolved + mountainSolved + postersCount;
+
+      document.getElementById('stat-sea-solved').textContent = `${seaSolved} / ${seaChallenges.length}`;
+      document.getElementById('stat-mountain-solved').textContent = `${mountainSolved} / ${mountainChallenges.length}`;
+      document.getElementById('stat-posters-total').textContent = String(postersCount);
+      document.getElementById('stat-grand-total').textContent = String(grandTotal);
+
+      // Fichas contables visuales
+      const seaFichas = document.getElementById('fichas-sea-solved');
+      seaFichas.innerHTML = '';
+      for (let i = 0; i < seaChallenges.length; i++) {
+        const dot = document.createElement('span');
+        dot.className = `w-6 h-6 rounded-full border-2 flex items-center justify-center text-xs font-black ${
+          i < seaSolved
+            ? 'bg-sky-600 border-sky-800 text-white'
+            : 'bg-white border-sky-300 text-transparent'
+        }`;
+        dot.textContent = i < seaSolved ? '✓' : '';
+        seaFichas.appendChild(dot);
+      }
+
+      const monFichas = document.getElementById('fichas-mountain-solved');
+      monFichas.innerHTML = '';
+      for (let i = 0; i < mountainChallenges.length; i++) {
+        const dot = document.createElement('span');
+        dot.className = `w-6 h-6 rounded-full border-2 flex items-center justify-center text-xs font-black ${
+          i < mountainSolved
+            ? 'bg-emerald-600 border-emerald-800 text-white'
+            : 'bg-white border-emerald-300 text-transparent'
+        }`;
+        dot.textContent = i < mountainSolved ? '✓' : '';
+        monFichas.appendChild(dot);
+      }
+
+      const posterFichas = document.getElementById('fichas-posters-total');
+      posterFichas.innerHTML = '';
+      const visibleDots = Math.min(postersCount, 8);
+      for (let i = 0; i < visibleDots; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'w-6 h-6 rounded-full bg-amber-400 border-2 border-amber-600 flex items-center justify-center text-xs font-black text-slate-950';
+        dot.textContent = '★';
+        posterFichas.appendChild(dot);
+      }
+
+      // Gráfico de barras proporcional al máximo actual (mínimo 3 para que se vea claro)
+      const maxVal = Math.max(seaChallenges.length, mountainChallenges.length, postersCount, 3);
+
+      const seaPct = Math.round((seaSolved / maxVal) * 100);
+      const monPct = Math.round((mountainSolved / maxVal) * 100);
+      const posPct = Math.round((postersCount / maxVal) * 100);
+
+      document.getElementById('bar-label-sea').textContent = `${seaSolved}`;
+      document.getElementById('bar-label-mountain').textContent = `${mountainSolved}`;
+      document.getElementById('bar-label-posters').textContent = `${postersCount}`;
+
+      const barSea = document.getElementById('bar-fill-sea');
+      const barMon = document.getElementById('bar-fill-mountain');
+      const barPos = document.getElementById('bar-fill-posters');
+
+      barSea.style.width = `${seaPct}%`;
+      barSea.textContent = seaSolved > 0 ? `${seaSolved}` : '';
+
+      barMon.style.width = `${monPct}%`;
+      barMon.textContent = mountainSolved > 0 ? `${mountainSolved}` : '';
+
+      barPos.style.width = `${posPct}%`;
+      barPos.textContent = postersCount > 0 ? `${postersCount}` : '';
+    }
+
+    function resetClassRound() {
+      SoundFX.tap();
+      state.solvedIds.clear();
+      state.selectedChoiceId = null;
+      state.posters = [];
+      state.currentChallengeIdx = 0;
+      renderChallenge();
+      renderPosterGallery();
+      renderClassStats();
+    }
+
+    /**
+     * =========================================================================
+     * INICIALIZACIÓN DE LA APLICACIÓN
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      setupLandscapePointerEvents();
+      initProsumerCanvas();
+      renderChallenge();
+      renderPosterGallery();
+      renderClassStats();
+    });
+  </script>
+</body>
+</html>
